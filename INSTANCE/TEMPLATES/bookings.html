@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Reservations | ParkSmart{% endblock %}
+{% block page_heading %}Reservation Center{% endblock %}
+
+{% block content %}
+
+<div class="section-title">
+    <div>
+        <h3>Smart Reservations</h3>
+        <p>Reserve and manage parking spaces</p>
+    </div>
+</div>
+
+<section class="panel booking-form-panel">
+
+    <h3>Create New Reservation</h3>
+
+    <form action="{{ url_for('booking_create') }}" method="POST" class="form-stack">
+
+        <label>Vehicle Registration Number</label>
+        <input type="text" name="plate_number" placeholder="TN01AB1234" required>
+
+        <label>Select Available Slot</label>
+
+        <select name="slot_id" required>
+            <option value="">Choose a slot</option>
+
+            {% for slot in slots %}
+            <option value="{{ slot.id }}">{{ slot.slot_number }}</option>
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="primary-btn">Confirm Reservation →</button>
+
+    </form>
+
+</section>
+
+<section class="panel table-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h3>Reservation Records</h3>
+            <p>All booking transactions</p>
+        </div>
+    </div>
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Slot</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for booking in bookings %}
+
+                <tr>
+                    <td>{{ booking.plate_number }}</td>
+                    <td>P{{ booking.slot_id }}</td>
+                    <td>{{ booking.created_at.strftime('%d %b %Y') }}</td>
+                    <td>
+                        <span class="status-pill {{ booking.status }}">
+                            {{ booking.status|capitalize }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if booking.status == 'active' %}
+                        <form action="{{ url_for('booking_cancel', booking_id=booking.id) }}" method="POST">
+                            <button type="submit" class="cancel-btn">Cancel</button>
+                        </form>
+                        {% else %}
+                        <span class="muted">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty-text">No reservations yet.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}History | ParkSmart{% endblock %}
+{% block page_heading %}Activity Intelligence{% endblock %}
+
+{% block content %}
+
+<div class="section-title">
+    <div>
+        <h3>Vehicle History</h3>
+        <p>Recorded vehicle movements</p>
+    </div>
+</div>
+
+<section class="panel table-panel">
+
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr>
+                    <th>Vehicle Number</th>
+                    <th>Parking Slot</th>
+                    <th>Entry Time</th>
+                    <th>Exit Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for vehicle in vehicles %}
+
+                <tr>
+                    <td>{{ vehicle.plate_number }}</td>
+                    <td>P{{ vehicle.slot_id }}</td>
+                    <td>{{ vehicle.entry_time.strftime('%d %b %Y, %I:%M %p') }}</td>
+                    <td>
+                        {% if vehicle.exit_time %}
+                        {{ vehicle.exit_time.strftime('%d %b %Y, %I:%M %p') }}
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-pill {{ vehicle.status }}">
+                            {{ vehicle.status|capitalize }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="empty-text">No vehicle history available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<section class="panel">
+    <h3>System Activity Log</h3>
+
+    {% for activity in activities %}
+
+    <div class="activity-item">
+        <span class="activity-dot"></span>
+        <div>
+            <p>{{ activity.message }}</p>
+            <small>{{ activity.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+        </div>
+    </div>
+
+    {% else %}
+
+    <p class="empty-text">No activities recorded.</p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

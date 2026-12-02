@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ParkSmart{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">P</div>
+            <div>
+                <h2>ParkSmart</h2>
+                <small>SMART MOBILITY</small>
+            </div>
+        </div>
+
+        <p class="nav-label">MAIN MENU</p>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="nav-link">◈ Dashboard</a>
+            <a href="{{ url_for('parking') }}" class="nav-link">▦ Parking Slots</a>
+            <a href="{{ url_for('bookings') }}" class="nav-link">▣ Reservations</a>
+            <a href="{{ url_for('history') }}" class="nav-link">◷ Activity History</a>
+            <a href="{{ url_for('admin') }}" class="nav-link">⚙ Administration</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-indicator"></div>
+            <div>
+                <strong>System Online</strong>
+                <small>Simulation Mode</small>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="top-label">SMART PARKING SYSTEM</span>
+                <h2>{% block page_heading %}Overview{% endblock %}</h2>
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-badge">● LIVE SYSTEM</span>
+                <span id="clock"></span>
+            </div>
+        </header>
+
+        <section class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+        <footer class="footer">
+            ParkSmart © 2026 | Intelligent Parking Management
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

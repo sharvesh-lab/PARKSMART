@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Parking Slots | ParkSmart{% endblock %}
+{% block page_heading %}Parking Management{% endblock %}
+
+{% block content %}
+
+<div class="section-title">
+    <div>
+        <h3>All Parking Spaces</h3>
+        <p>Monitor individual parking slot conditions</p>
+    </div>
+</div>
+
+<div class="parking-grid full-grid">
+
+    {% for slot in slots %}
+
+    <div class="slot-card large-slot {{ slot.status }}">
+        <span class="slot-symbol">P</span>
+        <h3>{{ slot.slot_number }}</h3>
+        <p>{{ slot.status|capitalize }}</p>
+        <small>Mode: {{ slot.sensor_mode|capitalize }}</small>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="panel info-panel">
+    <h3>Parking Status Guide</h3>
+    <p><span class="dot available-dot"></span> Available – Ready to park</p>
+    <p><span class="dot occupied-dot"></span> Occupied – Vehicle present</p>
+    <p><span class="dot reserved-dot"></span> Reserved – Slot booked</p>
+</div>
+
+{% endblock %}
