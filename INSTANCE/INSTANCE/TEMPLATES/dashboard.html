@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | ParkSmart{% endblock %}
+{% block page_heading %}Command Center{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+    <div>
+        <span class="eyebrow">PARKING INTELLIGENCE PLATFORM</span>
+        <h1>Welcome to <span>ParkSmart.</span></h1>
+        <p>Monitor, manage and optimize your parking space.</p>
+    </div>
+
+    <div class="welcome-symbol">P</div>
+</div>
+
+<div class="section-title">
+    <div>
+        <h3>Parking Overview</h3>
+        <p>Live parking availability and occupancy</p>
+    </div>
+    <span class="live-badge">● SYSTEM ACTIVE</span>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="stat-icon blue">▦</span>
+        <p>Total Capacity</p>
+        <h2>{{ stats.total }}</h2>
+        <small>Registered slots</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-icon green">✓</span>
+        <p>Available Slots</p>
+        <h2>{{ stats.available }}</h2>
+        <small>Ready for parking</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-icon red">◈</span>
+        <p>Occupied Slots</p>
+        <h2>{{ stats.occupied }}</h2>
+        <small>Currently in use</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-icon orange">▣</span>
+        <p>Reserved Slots</p>
+        <h2>{{ stats.reserved }}</h2>
+        <small>Pre-booked spaces</small>
+    </div>
+
+</div>
+
+<div class="content-grid">
+
+    <section class="panel parking-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Live Parking Map</h3>
+                <p>Real-time slot status</p>
+            </div>
+
+            <a href="{{ url_for('parking') }}" class="text-link">View all →</a>
+        </div>
+
+        <div class="legend">
+            <span><i class="dot available-dot"></i> Available</span>
+            <span><i class="dot occupied-dot"></i> Occupied</span>
+            <span><i class="dot reserved-dot"></i> Reserved</span>
+        </div>
+
+        <div class="parking-grid">
+
+            {% for slot in slots %}
+
+            <div class="slot-card {{ slot.status }}">
+                <span class="slot-symbol">P</span>
+                <h3>{{ slot.slot_number }}</h3>
+                <p>{{ slot.status|capitalize }}</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="occupancy-area">
+            <div class="occupancy-heading">
+                <span>Occupancy Rate</span>
+                <strong>{{ stats.percentage }}%</strong>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ stats.percentage }}%"></div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="panel activity-panel">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Recent Activity</h3>
+                <p>Latest parking operations</p>
+            </div>
+        </div>
+
+        <div class="activity-list">
+
+            {% for activity in activities %}
+
+            <div class="activity-item">
+                <span class="activity-dot"></span>
+                <div>
+                    <p>{{ activity.message }}</p>
+                    <small>{{ activity.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+                </div>
+            </div>
+
+            {% else %}
+
+            <p class="empty-text">No recent activity available.</p>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="hardware-card">
+            <div class="hardware-top">
+                <span>HARDWARE CONNECTIVITY</span>
+                <span class="mode-pill">SIMULATION</span>
+            </div>
+
+            <h3>{{ hardware.message }}</h3>
+            <p>ESP32 integration will be enabled in the hardware phase.</p>
+        </div>
+
+    </section>
+
+</div>
+
+<div class="content-grid action-grid">
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Vehicle Entry</h3>
+                <p>Automatically allocate a free slot</p>
+            </div>
+        </div>
+
+        <form action="{{ url_for('entry') }}" method="POST" class="form-stack">
+            <label>Vehicle Registration Number</label>
+            <input type="text" name="plate_number" placeholder="e.g. TN01AB1234" required>
+            <button type="submit" class="primary-btn">Assign Parking Slot →</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Vehicle Exit</h3>
+                <p>Select an occupied slot</p>
+            </div>
+        </div>
+
+        <div class="exit-list">
+
+            {% for slot in slots if slot.status == 'occupied' %}
+
+            <form action="{{ url_for('exit_vehicle', slot_id=slot.id) }}" method="POST">
+                <span>{{ slot.slot_number }}</span>
+                <button class="secondary-btn" type="submit">Release Slot</button>
+            </form>
+
+            {% else %}
+
+            <p class="empty-text">No occupied slots right now.</p>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
